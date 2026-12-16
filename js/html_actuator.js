@@ -5,6 +5,7 @@ function HTMLActuator() {
   this.messageContainer = document.querySelector(".game-message");
   this.statusContainer  = document.querySelector(".game-status");
   this.boardContainer   = document.querySelector(".game-container");
+  this.undoButton       = document.querySelector(".undo-button");
 
   this.score = 0;
 }
@@ -52,6 +53,8 @@ HTMLActuator.describeMove = function (grid, metadata) {
   } else if (metadata.action === "restored") {
     parts.push("Game restored. Score " + metadata.score + ".");
     parts.push("Press B to hear the board.");
+  } else if (metadata.action === "undo") {
+    parts.push("Undone. Score " + metadata.score + ".");
   } else if (metadata.action === "move") {
     parts.push((HTMLActuator.directionNames[metadata.direction] || "Moved") + ".");
     if (merged.length) {
@@ -93,6 +96,10 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
   var self = this;
 
   this.announce(HTMLActuator.describeMove(grid, metadata));
+
+  // After an undo the tiles just appear where they were, without the pop
+  this.instant = metadata.action === "undo";
+  if (this.undoButton) this.undoButton.disabled = !metadata.canUndo;
 
   window.requestAnimationFrame(function () {
     self.clearContainer(self.tileContainer);
@@ -187,7 +194,7 @@ HTMLActuator.prototype.addTile = function (tile) {
     tile.mergedFrom.forEach(function (merged) {
       self.addTile(merged);
     });
-  } else {
+  } else if (!this.instant) {
     classes.push("tile-new");
     this.applyClasses(wrapper, classes);
   }

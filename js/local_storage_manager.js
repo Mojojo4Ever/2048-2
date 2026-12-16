@@ -24,6 +24,7 @@ window.fakeStorage = {
 function LocalStorageManager() {
   this.bestScoreKey     = "2048-2:bestScore";
   this.gameStateKey     = "2048-2:gameState";
+  this.undoKey          = "2048-2:undo";
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
@@ -129,6 +130,35 @@ LocalStorageManager.prototype.setGameState = function (gameState) {
 
 LocalStorageManager.prototype.clearGameState = function () {
   this.storage.removeItem(this.gameStateKey);
+};
+
+// Undo history: a list of earlier saved games, oldest first. Anything that
+// doesn't check out (or is for another board size) is dropped.
+LocalStorageManager.prototype.getUndoHistory = function (size) {
+  var list;
+  try {
+    list = JSON.parse(this.storage.getItem(this.undoKey));
+  } catch (error) {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+
+  return list.filter(function (state) {
+    return LocalStorageManager.isValidState(state) &&
+           (size === undefined || state.grid.size === size);
+  });
+};
+
+LocalStorageManager.prototype.setUndoHistory = function (history) {
+  try {
+    this.storage.setItem(this.undoKey, JSON.stringify(history));
+  } catch (error) {
+    // Storage full: undo still works until the page is reloaded
+  }
+};
+
+LocalStorageManager.prototype.clearUndoHistory = function () {
+  this.storage.removeItem(this.undoKey);
 };
 
 // Let Node load this file for the tests (no effect in the browser).

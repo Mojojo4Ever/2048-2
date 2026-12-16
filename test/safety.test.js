@@ -126,7 +126,9 @@ test.describe("storage", function () {
   test.it("uses namespaced keys only", function () {
     var gm = h.game([[2, 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
     gm.move(DIR.left);
-    assert.deepEqual(window.localStorage.keys().sort(), [KEYS.bestScore, KEYS.gameState].sort());
+    var keys = window.localStorage.keys();
+    assert.ok(keys.indexOf(KEYS.bestScore) !== -1 && keys.indexOf(KEYS.gameState) !== -1);
+    keys.forEach(function (k) { assert.match(k, /^2048-2:/); });
   });
 
   test.it("the best score is a number", function () {

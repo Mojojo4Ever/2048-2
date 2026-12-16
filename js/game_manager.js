@@ -10,10 +10,15 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.restartConfirmMs = 3000;
   this.restartArmedAt   = 0;
 
+  // Undo keeps this many earlier positions (saved, so a reload keeps them)
+  this.undoLimit = 50;
+  this.history   = [];
+
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepGoing.bind(this));
   this.inputManager.on("readBoard", this.readBoard.bind(this));
+  this.inputManager.on("undo", this.undo.bind(this));
 
   this.setup();
 }
@@ -33,6 +38,7 @@ GameManager.prototype.restart = function () {
 
   this.disarmRestart();
   this.storageManager.clearGameState();
+  this.storageManager.clearUndoHistory();
   this.actuator.continueGame(); // Clear the game won/lost message
   this.setup();
 };
@@ -79,13 +85,11 @@ GameManager.prototype.setup = function () {
 
   // Reload the game from a previous game if present
   if (previousState) {
-    this.grid        = new Grid(previousState.grid.size,
-                                previousState.grid.cells); // Reload grid
-    this.score       = previousState.score;
-    this.over        = previousState.over;
-    this.won         = previousState.won;
-    this.keepPlaying = previousState.keepPlaying;
+    this.restoreState(previousState);
+    this.history = this.storageManager.getUndoHistory(this.size);
   } else {
+    this.history     = [];
+    this.storageManager.clearUndoHistory();
     this.grid        = new Grid(this.size);
     this.score       = 0;
     this.over        = false;
@@ -100,6 +104,28 @@ GameManager.prototype.setup = function () {
   this.action = previousState ? "restored" : "new";
 
   // Update the actuator
+  this.actuate();
+};
+
+GameManager.prototype.restoreState = function (state) {
+  this.grid        = new Grid(state.grid.size, state.grid.cells);
+  this.score       = state.score;
+  this.over        = state.over;
+  this.won         = state.won;
+  this.keepPlaying = state.keepPlaying;
+};
+
+// Take back the last move. Works after game over and after a win too; the
+// best score stays as it is.
+GameManager.prototype.undo = function () {
+  if (!this.history.length) return;
+
+  this.disarmRestart();
+  this.restoreState(this.history.pop());
+  this.storageManager.setUndoHistory(this.history);
+
+  this.actuator.continueGame(); // Clear the game won/lost message
+  this.action = "undo";
   this.actuate();
 };
 
@@ -143,6 +169,7 @@ GameManager.prototype.actuate = function () {
     keepPlaying: this.keepPlaying,
     bestScore:  this.storageManager.getBestScore(),
     terminated: this.isGameTerminated(),
+    canUndo:    this.history.length > 0,
     action:     this.action,
     direction:  this.direction
   });
@@ -187,6 +214,7 @@ GameManager.prototype.move = function (direction) {
   this.disarmRestart(); // playing on cancels a pending New Game
 
   var cell, tile;
+  var before     = this.serialize(); // for undo, if this move does anything
 
   var vector     = this.getVector(direction);
   var traversals = this.buildTraversals(vector);
@@ -233,6 +261,10 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
+    this.history.push(before);
+    if (this.history.length > this.undoLimit) this.history.shift();
+    this.storageManager.setUndoHistory(this.history);
+
     this.addRandomTile();
 
     if (!this.movesAvailable()) {

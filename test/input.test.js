@@ -163,3 +163,39 @@ test.describe("keys", function () {
   });
 });
 
+test.describe("undo keys", function () {
+  function count(t) { var n = { n: 0 }; t.input.on("undo", function () { n.n++; }); return n; }
+
+  test.it("U, Ctrl+Z and Cmd+Z undo; held keys only once", function () {
+    var t = setup(), u = count(t);
+    t.doc.fire("keydown", { which: 85 });
+    t.doc.fire("keydown", { which: 85, repeat: true });
+    t.doc.fire("keydown", { which: 90, ctrlKey: true });
+    t.doc.fire("keydown", { which: 90, metaKey: true });
+    var held = t.doc.fire("keydown", { which: 90, ctrlKey: true, repeat: true });
+    assert.equal(u.n, 3);
+    assert.equal(held.prevented, true);
+  });
+
+  test.it("Ctrl+Shift+Z and plain Z do not undo", function () {
+    var t = setup(), u = count(t);
+    t.doc.fire("keydown", { which: 90, ctrlKey: true, shiftKey: true });
+    t.doc.fire("keydown", { which: 90 });
+    assert.equal(u.n, 0);
+  });
+
+  test.it("the Undo button undoes", function () {
+    var t = setup(), u = count(t);
+    t.buttons[".undo-button"].fire("click", {});
+    assert.equal(u.n, 1);
+  });
+
+  test.it("keys typed into a select are left alone", function () {
+    var t = setup(), u = count(t);
+    var e = t.doc.fire("keydown", { which: 40, target: { tagName: "SELECT" } });
+    t.doc.fire("keydown", { which: 85, target: { tagName: "SELECT" } });
+    assert.equal(t.moves.length, 0);
+    assert.equal(u.n, 0);
+    assert.notEqual(e.prevented, true);
+  });
+});
