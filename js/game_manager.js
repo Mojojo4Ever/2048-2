@@ -13,6 +13,7 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepGoing.bind(this));
+  this.inputManager.on("readBoard", this.readBoard.bind(this));
 
   this.setup();
 }
@@ -56,7 +57,15 @@ GameManager.prototype.keepGoing = function () {
   this.actuator.continueGame(); // Clear the game won/lost message
 
   // Won and lost on the same move: now that the win was seen, show game over
-  if (this.over) this.actuate();
+  if (this.over) {
+    this.action = "keepGoing";
+    this.actuate();
+  }
+};
+
+// Read the whole board aloud (screen readers), on request
+GameManager.prototype.readBoard = function () {
+  if (this.actuator.readBoard) this.actuator.readBoard(this.grid, this.score);
 };
 
 // Return true if the game is lost, or has won and the user hasn't kept playing
@@ -86,6 +95,9 @@ GameManager.prototype.setup = function () {
     // Add the initial tiles
     this.addStartTiles();
   }
+
+  // What the actuator should announce
+  this.action = previousState ? "restored" : "new";
 
   // Update the actuator
   this.actuate();
@@ -130,7 +142,9 @@ GameManager.prototype.actuate = function () {
     won:        this.won,
     keepPlaying: this.keepPlaying,
     bestScore:  this.storageManager.getBestScore(),
-    terminated: this.isGameTerminated()
+    terminated: this.isGameTerminated(),
+    action:     this.action,
+    direction:  this.direction
   });
 
 };
@@ -225,6 +239,8 @@ GameManager.prototype.move = function (direction) {
       this.over = true; // Game over!
     }
 
+    this.action    = "move";
+    this.direction = direction;
     this.actuate();
   }
 };

@@ -36,7 +36,7 @@ function setup(opts) {
   input.on("restart", function () { restarts++; });
   input.on("keepPlaying", function () { keeps++; });
   return {
-    board: board, win: win, doc: doc, buttons: buttons, moves: moves,
+    input: input, board: board, win: win, doc: doc, buttons: buttons, moves: moves,
     restarts: function () { return restarts; }, keeps: function () { return keeps; },
     // a full gesture: down on the board, up on the window
     swipe: function (dx, dy, p) {
@@ -150,3 +150,16 @@ test.describe("buttons and fallback", function () {
     assert.deepEqual(s.moves, [2]);
   });
 });
+
+test.describe("keys", function () {
+  test.it("B asks to read the board; held B reads once", function () {
+    var t = setup();
+    var reads = 0;
+    t.input.on("readBoard", function () { reads++; });
+    t.doc.fire("keydown", { which: 66 });
+    t.doc.fire("keydown", { which: 66, repeat: true });
+    t.doc.fire("keydown", { which: 66, ctrlKey: true });
+    assert.equal(reads, 1);
+  });
+});
+

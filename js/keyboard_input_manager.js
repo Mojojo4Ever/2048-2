@@ -74,6 +74,11 @@ KeyboardInputManager.prototype.listen = function () {
       }
     }
 
+    // B key reads the board aloud (screen readers)
+    if (!modifiers && event.which === 66) {
+      self.emit("readBoard");
+    }
+
     // R key restarts the game
     if (!modifiers && event.which === 82) {
       self.restart.call(self, event);
