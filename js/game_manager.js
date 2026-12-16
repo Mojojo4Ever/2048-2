@@ -270,3 +270,8 @@ GameManager.prototype.tileMatchesAvailable = function () {
 GameManager.prototype.positionsEqual = function (first, second) {
   return first.x === second.x && first.y === second.y;
 };
+
+// Let Node load this file for the tests (no effect in the browser).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = GameManager;
+}

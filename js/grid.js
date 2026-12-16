@@ -115,3 +115,8 @@ Grid.prototype.serialize = function () {
     cells: cellState
   };
 };
+
+// Let Node load this file for the tests (no effect in the browser).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Grid;
+}

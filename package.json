@@ -1,0 +1,9 @@
+{
+  "name": "2048-2",
+  "private": true,
+  "description": "2048, forked from gabrielecirulli/2048 (MIT)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}
