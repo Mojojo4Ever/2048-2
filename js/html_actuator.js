@@ -3,12 +3,96 @@ function HTMLActuator() {
   this.scoreContainer   = document.querySelector(".score-container");
   this.bestContainer    = document.querySelector(".best-container");
   this.messageContainer = document.querySelector(".game-message");
+  this.statusContainer  = document.querySelector(".game-status");
+  this.boardContainer   = document.querySelector(".game-container");
 
   this.score = 0;
 }
 
+// ---- Screen reader text (plain functions, so Node can test them) ----
+
+HTMLActuator.directionNames = ["Up", "Right", "Down", "Left"];
+
+HTMLActuator.cellName = function (x, y) {
+  return "row " + (y + 1) + ", column " + (x + 1);
+};
+
+// "Row 1: 2, empty, empty, 4. Row 2: ..."
+HTMLActuator.describeBoard = function (grid) {
+  var rows = [];
+  for (var y = 0; y < grid.size; y++) {
+    var row = [];
+    for (var x = 0; x < grid.size; x++) {
+      var tile = grid.cells[x][y];
+      row.push(tile ? String(tile.value) : "empty");
+    }
+    rows.push("Row " + (y + 1) + ": " + row.join(", ") + ".");
+  }
+  return rows.join(" ");
+};
+
+// What to announce after the game manager calls actuate
+HTMLActuator.describeMove = function (grid, metadata) {
+  var parts  = [];
+  var merged = [];
+  var added  = [];
+
+  grid.eachCell(function (x, y, tile) {
+    if (!tile) return;
+    if (tile.mergedFrom) {
+      merged.push(tile.value);
+    } else if (!tile.previousPosition) {
+      added.push(tile.value + " at " + HTMLActuator.cellName(x, y));
+    }
+  });
+
+  if (metadata.action === "new") {
+    parts.push("New game. Tiles: " + added.join(" and ") + ".");
+    parts.push("Press B to hear the board.");
+  } else if (metadata.action === "restored") {
+    parts.push("Game restored. Score " + metadata.score + ".");
+    parts.push("Press B to hear the board.");
+  } else if (metadata.action === "move") {
+    parts.push((HTMLActuator.directionNames[metadata.direction] || "Moved") + ".");
+    if (merged.length) {
+      merged.sort(function (a, b) { return b - a; });
+      parts.push("Merged " + merged.join(", ") + ". Score " + metadata.score + ".");
+    }
+    if (added.length) parts.push("New " + added.join(", new ") + ".");
+  }
+
+  if (metadata.terminated) {
+    if (metadata.won && !metadata.keepPlaying) {
+      parts.push("You win! Keep going, or try again.");
+    } else if (metadata.over) {
+      parts.push("Game over! Final score " + metadata.score + ".");
+    }
+  }
+
+  return parts.join(" ");
+};
+
+// Speak through the hidden live region. Clearing it first makes the same
+// sentence twice in a row still get read.
+HTMLActuator.prototype.announce = function (text) {
+  var status = this.statusContainer;
+  if (!status || !text) return;
+
+  status.textContent = "";
+  window.clearTimeout(this.announceTimer);
+  this.announceTimer = window.setTimeout(function () {
+    status.textContent = text;
+  }, 50);
+};
+
+HTMLActuator.prototype.readBoard = function (grid, score) {
+  this.announce("Score " + score + ". " + HTMLActuator.describeBoard(grid));
+};
+
 HTMLActuator.prototype.actuate = function (grid, metadata) {
   var self = this;
+
+  this.announce(HTMLActuator.describeMove(grid, metadata));
 
   window.requestAnimationFrame(function () {
     self.clearContainer(self.tileContainer);
@@ -44,6 +128,7 @@ HTMLActuator.prototype.confirmRestart = function (ms) {
   if (!this.restartLabel) this.restartLabel = button.textContent;
   button.textContent = "Sure?";
   button.classList.add("restart-confirm");
+  this.announce("Press New Game again to start a new game.");
 
   window.clearTimeout(this.restartTimer);
   this.restartTimer = window.setTimeout(function () {
@@ -133,7 +218,7 @@ HTMLActuator.prototype.updateScore = function (score) {
   var difference = score - this.score;
   this.score = score;
 
-  this.scoreContainer.textContent = this.score;
+  this.setLabelledText(this.scoreContainer, "Score ", this.score);
 
   if (difference > 0) {
     var addition = document.createElement("div");
@@ -145,7 +230,20 @@ HTMLActuator.prototype.updateScore = function (score) {
 };
 
 HTMLActuator.prototype.updateBestScore = function (bestScore) {
-  this.bestContainer.textContent = bestScore;
+  this.setLabelledText(this.bestContainer, "Best ", bestScore);
+};
+
+// The visible "SCORE"/"BEST" captions are CSS text, which screen readers
+// may skip, so the number gets a hidden spoken label
+HTMLActuator.prototype.setLabelledText = function (container, label, value) {
+  this.clearContainer(container);
+
+  var hidden = document.createElement("span");
+  hidden.className = "visually-hidden";
+  hidden.textContent = label;
+
+  container.appendChild(hidden);
+  container.appendChild(document.createTextNode(value));
 };
 
 HTMLActuator.prototype.message = function (won) {
@@ -154,10 +252,32 @@ HTMLActuator.prototype.message = function (won) {
 
   this.messageContainer.classList.add(type);
   this.messageContainer.getElementsByTagName("p")[0].textContent = message;
+
+  // Keyboard users land on the next step: Keep going, or Try again
+  var next = this.messageContainer.querySelector(won ? ".keep-playing-button" : ".retry-button");
+  if (next) this.focus(next);
+};
+
+HTMLActuator.prototype.focus = function (element) {
+  try {
+    element.focus({ preventScroll: true });
+  } catch (e) {
+    element.focus();
+  }
 };
 
 HTMLActuator.prototype.clearMessage = function () {
   // IE only takes one value to remove at a time.
+  // Focus was on a button that is about to be hidden: return it to the board
+  var hadFocus = this.messageContainer.contains(document.activeElement);
+
   this.messageContainer.classList.remove("game-won");
   this.messageContainer.classList.remove("game-over");
+
+  if (hadFocus && this.boardContainer) this.focus(this.boardContainer);
 };
+
+// Let Node load this file for the tests (no effect in the browser).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = HTMLActuator;
+}

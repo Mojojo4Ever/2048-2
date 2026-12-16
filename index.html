@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>2048</title>
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
   <div class="container">
@@ -25,19 +25,19 @@
 
     <div class="above-game">
       <p class="game-intro">Join the numbers and get to the <strong>2048 tile!</strong></p>
-      <a class="restart-button">New Game</a>
+      <button type="button" class="restart-button">New Game</button>
     </div>
 
-    <div class="game-container">
+    <div class="game-container" tabindex="0" role="application" aria-label="Game board" aria-describedby="board-help">
       <div class="game-message">
         <p></p>
         <div class="lower">
-	        <a class="keep-playing-button">Keep going</a>
-          <a class="retry-button">Try again</a>
+          <button type="button" class="keep-playing-button">Keep going</button>
+          <button type="button" class="retry-button">Try again</button>
         </div>
       </div>
 
-      <div class="grid-container">
+      <div class="grid-container" aria-hidden="true">
         <div class="grid-row">
           <div class="grid-cell"></div>
           <div class="grid-cell"></div>
@@ -64,13 +64,16 @@
         </div>
       </div>
 
-      <div class="tile-container">
+      <div class="tile-container" aria-hidden="true">
 
       </div>
     </div>
 
+    <p id="board-help" class="visually-hidden">Use the arrow keys to move the tiles. Press B to hear the board.</p>
+    <div class="game-status visually-hidden" role="status" aria-live="polite"></div>
+
     <p class="game-explanation">
-      <strong class="important">How to play:</strong> <span class="how-keys">Use your <strong>arrow keys</strong> (or drag with the mouse) to move the tiles.</span><span class="how-touch"><strong>Swipe</strong> on the board to move the tiles.</span> When two tiles with the same number touch, they <strong>merge into one!</strong>
+      <strong class="important">How to play:</strong> <span class="how-keys">Use your <strong>arrow keys</strong> (or drag with the mouse) to move the tiles. <strong>B</strong> reads the board aloud for screen readers.</span><span class="how-touch"><strong>Swipe</strong> on the board to move the tiles.</span> When two tiles with the same number touch, they <strong>merge into one!</strong>
     </p>
     <hr>
     <p>
