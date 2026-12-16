@@ -4,6 +4,11 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.storageManager = new StorageManager;
   this.actuator       = new Actuator;
 
+  // The board size picked last time, if any; each size has its own save
+  var savedSize = this.storageManager.getSize ? this.storageManager.getSize() : null;
+  if (savedSize) this.size = savedSize;
+  if (this.storageManager.useSize) this.storageManager.useSize(this.size);
+
   this.startTiles     = 2;
 
   // New Game / R on a game in progress must be pressed twice within this time
@@ -19,6 +24,7 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager.on("keepPlaying", this.keepGoing.bind(this));
   this.inputManager.on("readBoard", this.readBoard.bind(this));
   this.inputManager.on("undo", this.undo.bind(this));
+  this.inputManager.on("resize", this.changeSize.bind(this));
 
   this.setup();
 }
@@ -79,9 +85,32 @@ GameManager.prototype.isGameTerminated = function () {
   return this.over || (this.won && !this.keepPlaying);
 };
 
+GameManager.sizes = [3, 4, 5, 6];
+
+// The tile that wins: 2048, but 512 on the small 3x3 board
+GameManager.prototype.winTarget = function () {
+  return this.size === 3 ? 512 : 2048;
+};
+
+// Switch board size. The game on the old size stays saved and comes back
+// when that size is picked again.
+GameManager.prototype.changeSize = function (size) {
+  size = Number(size);
+  if (GameManager.sizes.indexOf(size) === -1 || size === this.size) return;
+
+  this.disarmRestart();
+  this.size = size;
+  this.storageManager.setSize(size);
+  this.storageManager.useSize(size);
+
+  this.actuator.continueGame(); // Clear the game won/lost message
+  this.setup();
+};
+
 // Set up the game
 GameManager.prototype.setup = function () {
   var previousState = this.storageManager.getGameState();
+  if (previousState && previousState.grid.size !== this.size) previousState = null;
 
   // Reload the game from a previous game if present
   if (previousState) {
@@ -170,6 +199,8 @@ GameManager.prototype.actuate = function () {
     bestScore:  this.storageManager.getBestScore(),
     terminated: this.isGameTerminated(),
     canUndo:    this.history.length > 0,
+    size:       this.size,
+    target:     this.winTarget(),
     action:     this.action,
     direction:  this.direction
   });
@@ -248,7 +279,7 @@ GameManager.prototype.move = function (direction) {
           self.score += merged.value;
 
           // The mighty 2048 tile
-          if (merged.value === 2048) self.won = true;
+          if (merged.value === self.winTarget()) self.won = true;
         } else {
           self.moveTile(tile, positions.farthest);
         }

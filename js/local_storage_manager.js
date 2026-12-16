@@ -25,6 +25,7 @@ function LocalStorageManager() {
   this.bestScoreKey     = "2048-2:bestScore";
   this.gameStateKey     = "2048-2:gameState";
   this.undoKey          = "2048-2:undo";
+  this.sizeKey          = "2048-2:size";
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
@@ -107,6 +108,26 @@ LocalStorageManager.prototype.localStorageSupported = function () {
   } catch (error) {
     return false;
   }
+};
+
+// Each board size has its own save, undo history and best score. 4x4 keeps
+// the original key names, so existing saves stay where they are.
+LocalStorageManager.prototype.useSize = function (size) {
+  var suffix = size === 4 ? "" : ":" + size;
+  this.bestScoreKey = "2048-2:bestScore" + suffix;
+  this.gameStateKey = "2048-2:gameState" + suffix;
+  this.undoKey      = "2048-2:undo" + suffix;
+};
+
+// The board size picked last time (3 to 6), or null
+LocalStorageManager.prototype.getSize = function () {
+  var value = this.storage.getItem(this.sizeKey);
+  var size  = Number(value);
+  return value != null && size >= 3 && size <= 6 && size === Math.floor(size) ? size : null;
+};
+
+LocalStorageManager.prototype.setSize = function (size) {
+  this.storage.setItem(this.sizeKey, size);
 };
 
 // Best score getters/setters
