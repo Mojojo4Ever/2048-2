@@ -26,9 +26,17 @@
     }
   }
 
+  // The browser's own bar (and an installed app's title bar) matches too
+  var barColours = { light: "#faf8ef", dark: "#1f1c19" };
+
+  function show(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    var bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) bar.setAttribute("content", barColours[theme]);
+  }
+
   function apply() {
-    document.documentElement.setAttribute("data-theme",
-      resolve(stored(), media ? media.matches : false));
+    show(resolve(stored(), media ? media.matches : false));
   }
 
   function set(pref) {
@@ -37,7 +45,7 @@
       else window.localStorage.removeItem(KEY);
     } catch (error) {
       // No storage: the choice lasts until the page is reloaded
-      document.documentElement.setAttribute("data-theme", resolve(pref, media ? media.matches : false));
+      show(resolve(pref, media ? media.matches : false));
       return;
     }
     apply();

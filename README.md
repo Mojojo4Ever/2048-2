@@ -8,6 +8,16 @@ Join the numbers and get to the **2048** tile. Arrow keys (or WASD / vim keys) m
 
 Open `index.html` in a browser. There's no build step and nothing to install.
 
+### Install it and play offline
+
+Served over https (GitHub Pages, for example) or from `localhost`, the game is an installable web app:
+
+- The first visit stores the whole game (about 160 KB). After that it starts even with no connection.
+- Browsers offer **Install** (Chrome and Edge: in the address bar or menu; Android: *Add to Home screen*; iPhone: *Share → Add to Home Screen*). It then opens in its own window, with its own icon.
+- Updates arrive on their own. While online, files are refreshed in the background, and the next start uses them.
+
+Opened straight from disk (`file://`), the game works the same but without the offline cache, which browsers only allow over http(s). To try it locally, run any static server, for example `npx serve` or `python -m http.server`, and open `http://localhost:…`.
+
 ## What's different from the original
 
 - **Asks before throwing a game away.** New Game and the R key on a game in progress show *Sure?* and need a second press within 3 seconds.
@@ -19,6 +29,7 @@ Open `index.html` in a browser. There's no build step and nothing to install.
 - **Undo** (button, U or Ctrl+Z), up to 50 moves back, kept across reloads.
 - **Board sizes** 3×3 to 6×6, each with its own saved game, undo history and best score. On 3×3 the goal is the 512 tile.
 - **Dark theme** that follows the system setting, or pick Light or Dark yourself.
+- **Installable and offline**: a web app manifest and a service worker.
 - **Tests** for the game rules and the input handling.
 
 ## Development
@@ -38,6 +49,7 @@ Layout of the code:
 - `js/local_storage_manager.js`: saved game and best score
 - `style/main.scss` → `style/main.css`: the original styles. No Sass compiler is set up, so keep the two in step by hand.
 - `style/fluid.css`: plain CSS loaded after `main.css` that sizes the board to the screen
+- `sw.js` + `manifest.webmanifest`: offline cache and install details (icons in `meta/icons/`)
 - `style/theme.css` + `js/theme.js`: the dark theme (`js/theme.js` runs in `<head>`, so there's no white flash)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes are made.
