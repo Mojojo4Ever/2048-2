@@ -34,15 +34,19 @@
     --step: calc(var(--tile) + var(--gap));
   }
 
-  /* Short laptop screens: less space above, and a board that fits */
-  @media screen and (min-width: 521px) and (max-height: 820px) {
+  /* Short laptop screens: less space above, and a board that fits with the
+     toolbar under it */
+  @media screen and (min-width: 521px) and (max-height: 850px) {
     body { margin: 24px 0 40px; }
-    :root { --board: max(340px, min(500px, calc(100vh - 244px))); }
+    :root { --board: max(340px, min(500px, calc(100vh - 265px))); }
+    h1.title { font-size: 64px; }
+    .game-intro { font-size: 16px; }
+    .game-container { margin-top: 20px; }
   }
 
   /* Phones: as wide as the screen allows (20 px side padding) */
   @media screen and (max-width: 520px) {
-    :root { --board: min(500px, calc(100vw - 40px), max(260px, calc(100vh - 172px))); }
+    :root { --board: min(500px, calc(100vw - 40px), max(260px, calc(100vh - 227px))); }
   }
 
   .container { width: var(--board); }
@@ -174,4 +178,42 @@ html { touch-action: manipulation; }
   }
   .score-container .score-addition,
   .best-container .score-addition { display: none; }
+}
+
+/* ---- Toolbar under the board ---- */
+.game-toolbar {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.game-toolbar button {
+  display: inline-block;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 3px;
+  background: #8f7a66;
+  color: #f9f6f2;
+  font: inherit;
+  font-weight: bold;
+  line-height: 42px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.game-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.game-toolbar button:focus-visible {
+  outline: 3px solid #f65e3b;
+  outline-offset: 3px;
 }

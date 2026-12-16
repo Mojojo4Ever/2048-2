@@ -69,11 +69,15 @@
       </div>
     </div>
 
-    <p id="board-help" class="visually-hidden">Use the arrow keys to move the tiles. Press B to hear the board.</p>
+    <div class="game-toolbar">
+      <button type="button" class="undo-button" disabled>Undo</button>
+    </div>
+
+    <p id="board-help" class="visually-hidden">Use the arrow keys to move the tiles. Press U to undo, B to hear the board.</p>
     <div class="game-status visually-hidden" role="status" aria-live="polite"></div>
 
     <p class="game-explanation">
-      <strong class="important">How to play:</strong> <span class="how-keys">Use your <strong>arrow keys</strong> (or drag with the mouse) to move the tiles. <strong>B</strong> reads the board aloud for screen readers.</span><span class="how-touch"><strong>Swipe</strong> on the board to move the tiles.</span> When two tiles with the same number touch, they <strong>merge into one!</strong>
+      <strong class="important">How to play:</strong> <span class="how-keys">Use your <strong>arrow keys</strong> (or drag with the mouse) to move the tiles. <strong>U</strong> or <strong>Ctrl+Z</strong> undoes a move. <strong>B</strong> reads the board aloud for screen readers.</span><span class="how-touch"><strong>Swipe</strong> on the board to move the tiles. <strong>Undo</strong> takes a move back.</span> When two tiles with the same number touch, they <strong>merge into one!</strong>
     </p>
     <hr>
     <p>

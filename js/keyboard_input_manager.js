@@ -57,6 +57,18 @@ KeyboardInputManager.prototype.listen = function () {
 
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
+    // Keys typed into a form control (e.g. a <select>) are its own
+    var tag = event.target && event.target.tagName;
+    if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+
+    // Ctrl+Z / Cmd+Z undoes a move
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+        event.which === 90) {
+      event.preventDefault();
+      if (!event.repeat) self.emit("undo");
+      return;
+    }
+
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];
@@ -74,6 +86,11 @@ KeyboardInputManager.prototype.listen = function () {
       }
     }
 
+    // U key undoes a move
+    if (!modifiers && !event.repeat && event.which === 85) {
+      self.emit("undo");
+    }
+
     // B key reads the board aloud (screen readers)
     if (!modifiers && event.which === 66) {
       self.emit("readBoard");
@@ -89,6 +106,7 @@ KeyboardInputManager.prototype.listen = function () {
   this.bindButtonPress(".retry-button", this.restart);
   this.bindButtonPress(".restart-button", this.restart);
   this.bindButtonPress(".keep-playing-button", this.keepPlaying);
+  this.bindButtonPress(".undo-button", this.undo);
 
   // Respond to swipes and drags on the board
   var gameContainer = document.getElementsByClassName("game-container")[0];
@@ -174,6 +192,11 @@ KeyboardInputManager.prototype.listenTouch = function (gameContainer) {
 KeyboardInputManager.prototype.restart = function (event) {
   event.preventDefault();
   this.emit("restart");
+};
+
+KeyboardInputManager.prototype.undo = function (event) {
+  event.preventDefault();
+  this.emit("undo");
 };
 
 KeyboardInputManager.prototype.keepPlaying = function (event) {

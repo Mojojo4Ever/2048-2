@@ -69,7 +69,7 @@ function stateFrom(rows, extra) {
  */
 function game(rows, opts) {
   opts = opts || {};
-  window.localStorage.clear();
+  if (!opts.keep) window.localStorage.clear(); // keep: reload the saved game
   if (opts.storage) Object.keys(opts.storage).forEach(function (k) { window.localStorage.setItem(k, opts.storage[k]); });
   if (rows) window.localStorage.setItem(opts.stateKey || KEYS.gameState, JSON.stringify(stateFrom(rows, opts.state)));
   setRandom(opts.random === undefined ? 0 : opts.random);
