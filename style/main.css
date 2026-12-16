@@ -190,6 +190,7 @@ hr {
       color: #f9f6f2;
       height: 40px;
       line-height: 42px;
+      cursor: pointer;
       margin-left: 9px; }
       .game-container .game-message a.keep-playing-button {
         display: none; }
@@ -526,6 +527,7 @@ hr {
   color: #f9f6f2;
   height: 40px;
   line-height: 42px;
+  cursor: pointer;
   display: block;
   text-align: center;
   float: right; }
@@ -625,6 +627,7 @@ hr {
         color: #f9f6f2;
         height: 40px;
         line-height: 42px;
+        cursor: pointer;
         margin-left: 9px; }
         .game-container .game-message a.keep-playing-button {
           display: none; }

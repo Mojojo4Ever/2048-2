@@ -1,19 +1,25 @@
 function KeyboardInputManager() {
   this.events = {};
 
-  if (window.navigator.msPointerEnabled) {
-    //Internet Explorer 10 style
-    this.eventTouchstart    = "MSPointerDown";
-    this.eventTouchmove     = "MSPointerMove";
-    this.eventTouchend      = "MSPointerUp";
-  } else {
-    this.eventTouchstart    = "touchstart";
-    this.eventTouchmove     = "touchmove";
-    this.eventTouchend      = "touchend";
-  }
-
   this.listen();
 }
+
+// A swipe must travel this far: 6% of the board's width, but at least 16 px
+// (the old fixed 10 px made small accidental drags count as moves).
+KeyboardInputManager.swipeThreshold = function (boardWidth) {
+  return Math.max(16, (boardWidth || 0) * 0.06);
+};
+
+// 0: up, 1: right, 2: down, 3: left, or -1 if the gesture is too short
+KeyboardInputManager.swipeDirection = function (dx, dy, threshold) {
+  var absDx = Math.abs(dx);
+  var absDy = Math.abs(dy);
+
+  if (Math.max(absDx, absDy) < threshold) return -1;
+
+  // (right : left) : (down : up)
+  return absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+};
 
 KeyboardInputManager.prototype.on = function (event, callback) {
   if (!this.events[event]) {
@@ -79,57 +85,84 @@ KeyboardInputManager.prototype.listen = function () {
   this.bindButtonPress(".restart-button", this.restart);
   this.bindButtonPress(".keep-playing-button", this.keepPlaying);
 
-  // Respond to swipe events
-  var touchStartClientX, touchStartClientY;
+  // Respond to swipes and drags on the board
   var gameContainer = document.getElementsByClassName("game-container")[0];
 
-  gameContainer.addEventListener(this.eventTouchstart, function (event) {
-    if ((!window.navigator.msPointerEnabled && event.touches.length > 1) ||
-        event.targetTouches.length > 1) {
-      return; // Ignore if touching with more than 1 finger
+  if (window.PointerEvent) {
+    this.listenPointer(gameContainer);
+  } else {
+    this.listenTouch(gameContainer);
+  }
+};
+
+// One code path for touch, mouse and pen. The board has touch-action: none,
+// so the browser doesn't scroll or zoom while a finger is on it.
+KeyboardInputManager.prototype.listenPointer = function (gameContainer) {
+  var self    = this;
+  var start   = null; // { id, x, y } of the gesture in progress
+  var touches = 0;    // touch pointers currently down
+
+  gameContainer.addEventListener("pointerdown", function (event) {
+    if (event.pointerType === "touch") touches++;
+
+    if (touches > 1) {
+      start = null; // a second finger cancels the swipe
+      return;
+    }
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
+      return;
     }
 
-    if (window.navigator.msPointerEnabled) {
-      touchStartClientX = event.pageX;
-      touchStartClientY = event.pageY;
-    } else {
-      touchStartClientX = event.touches[0].clientX;
-      touchStartClientY = event.touches[0].clientY;
-    }
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
 
+  // Listen on the window so a drag that ends off the board still counts.
+  // (No pointer capture: it would redirect the click on the buttons.)
+  window.addEventListener("pointerup", function (event) {
+    if (event.pointerType === "touch") touches = Math.max(0, touches - 1);
+    if (!start || event.pointerId !== start.id) return;
+
+    var dx = event.clientX - start.x;
+    var dy = event.clientY - start.y;
+    start = null;
+
+    var threshold = KeyboardInputManager.swipeThreshold(gameContainer.clientWidth);
+    var direction = KeyboardInputManager.swipeDirection(dx, dy, threshold);
+    if (direction !== -1) self.emit("move", direction);
+  });
+
+  window.addEventListener("pointercancel", function (event) {
+    if (event.pointerType === "touch") touches = Math.max(0, touches - 1);
+    if (start && event.pointerId === start.id) start = null;
+  });
+};
+
+// Fallback for browsers without Pointer Events (iOS before 13, old Android)
+KeyboardInputManager.prototype.listenTouch = function (gameContainer) {
+  var self = this;
+  var startX, startY;
+
+  gameContainer.addEventListener("touchstart", function (event) {
+    if (event.touches.length > 1) return; // Ignore if touching with more than 1 finger
+
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
     event.preventDefault();
   });
 
-  gameContainer.addEventListener(this.eventTouchmove, function (event) {
+  gameContainer.addEventListener("touchmove", function (event) {
     event.preventDefault();
   });
 
-  gameContainer.addEventListener(this.eventTouchend, function (event) {
-    if ((!window.navigator.msPointerEnabled && event.touches.length > 0) ||
-        event.targetTouches.length > 0) {
-      return; // Ignore if still touching with one or more fingers
-    }
+  gameContainer.addEventListener("touchend", function (event) {
+    if (event.touches.length > 0) return; // Ignore if still touching with one or more fingers
 
-    var touchEndClientX, touchEndClientY;
+    var dx = event.changedTouches[0].clientX - startX;
+    var dy = event.changedTouches[0].clientY - startY;
 
-    if (window.navigator.msPointerEnabled) {
-      touchEndClientX = event.pageX;
-      touchEndClientY = event.pageY;
-    } else {
-      touchEndClientX = event.changedTouches[0].clientX;
-      touchEndClientY = event.changedTouches[0].clientY;
-    }
-
-    var dx = touchEndClientX - touchStartClientX;
-    var absDx = Math.abs(dx);
-
-    var dy = touchEndClientY - touchStartClientY;
-    var absDy = Math.abs(dy);
-
-    if (Math.max(absDx, absDy) > 10) {
-      // (right : left) : (down : up)
-      self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
-    }
+    var threshold = KeyboardInputManager.swipeThreshold(gameContainer.clientWidth);
+    var direction = KeyboardInputManager.swipeDirection(dx, dy, threshold);
+    if (direction !== -1) self.emit("move", direction);
   });
 };
 
@@ -143,8 +176,13 @@ KeyboardInputManager.prototype.keepPlaying = function (event) {
   this.emit("keepPlaying");
 };
 
+// "click" fires for mouse, touch, pen and the keyboard alike
 KeyboardInputManager.prototype.bindButtonPress = function (selector, fn) {
   var button = document.querySelector(selector);
   button.addEventListener("click", fn.bind(this));
-  button.addEventListener(this.eventTouchend, fn.bind(this));
 };
+
+// Let Node load this file for the tests (no effect in the browser).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = KeyboardInputManager;
+}
