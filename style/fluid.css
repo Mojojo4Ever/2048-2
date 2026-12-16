@@ -230,6 +230,12 @@ html { touch-action: manipulation; }
   appearance: none;
 }
 
+/* Phones: Undo, size and theme on one line, down to a 280 px board */
+@media screen and (max-width: 520px) {
+  .game-toolbar { gap: 6px; }
+  .game-toolbar button { padding: 0 16px; }
+}
+
 /* Board size picker; it needs the fluid sizing, so older browsers that
    skip the @supports block don't get it */
 .size-picker { display: none; }

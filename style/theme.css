@@ -1,0 +1,45 @@
+/*
+ * Dark theme, used when <html data-theme="dark"> (set by js/theme.js from
+ * the system setting or the player's choice). The tile colours stay the
+ * game's own; only the page, board and controls change.
+ */
+html[data-theme="dark"] { color-scheme: dark; }
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: #1f1c19;
+  color: #d9cfc4;
+}
+
+html[data-theme="dark"] a { color: #e8dfd5; }
+html[data-theme="dark"] hr { border-bottom-color: #4a443e; }
+
+html[data-theme="dark"] .score-container,
+html[data-theme="dark"] .best-container,
+html[data-theme="dark"] .game-container { background: #4d453e; }
+
+html[data-theme="dark"] .score-container .score-addition,
+html[data-theme="dark"] .best-container .score-addition { color: rgba(233, 225, 216, 0.9); }
+
+html[data-theme="dark"] .grid-cell { background: rgba(238, 228, 218, 0.1); }
+
+/* The two small tiles a little softer, so they don't glare. Their dark
+   numbers came from the page text colour, which is light here. */
+html[data-theme="dark"] .tile.tile-2 .tile-inner { background: #ddd3c9; color: #5c534a; }
+html[data-theme="dark"] .tile.tile-4 .tile-inner { background: #ddd0b6; color: #5c534a; }
+
+html[data-theme="dark"] .game-container .game-message {
+  background: rgba(31, 28, 25, 0.72);
+  color: #f2ebe3;
+}
+html[data-theme="dark"] .game-container .game-message.game-won {
+  background: rgba(237, 194, 46, 0.4);
+  color: #f9f6f2;
+}
+
+html[data-theme="dark"] .restart-button,
+html[data-theme="dark"] .game-container .game-message button,
+html[data-theme="dark"] .game-toolbar button { background: #7d6a58; }
+html[data-theme="dark"] .restart-button.restart-confirm { background: #f65e3b; }
+
+html[data-theme="dark"] .toolbar-select select { background: #5f564d; }
