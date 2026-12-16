@@ -25,14 +25,38 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
     self.updateBestScore(metadata.bestScore);
 
     if (metadata.terminated) {
-      if (metadata.over) {
-        self.message(false); // You lose
-      } else if (metadata.won) {
+      // A win comes first, even when the winning move also ended the game
+      if (metadata.won && !metadata.keepPlaying) {
         self.message(true); // You win!
+      } else if (metadata.over) {
+        self.message(false); // You lose
       }
     }
 
   });
+};
+
+// New Game was pressed on a game in progress: ask for a second press
+HTMLActuator.prototype.confirmRestart = function (ms) {
+  var self   = this;
+  var button = document.querySelector(".restart-button");
+
+  if (!this.restartLabel) this.restartLabel = button.textContent;
+  button.textContent = "Sure?";
+  button.classList.add("restart-confirm");
+
+  window.clearTimeout(this.restartTimer);
+  this.restartTimer = window.setTimeout(function () {
+    self.cancelRestartConfirm();
+  }, ms);
+};
+
+HTMLActuator.prototype.cancelRestartConfirm = function () {
+  var button = document.querySelector(".restart-button");
+
+  window.clearTimeout(this.restartTimer);
+  if (this.restartLabel) button.textContent = this.restartLabel;
+  button.classList.remove("restart-confirm");
 };
 
 // Continues the game (both restart and keep playing)

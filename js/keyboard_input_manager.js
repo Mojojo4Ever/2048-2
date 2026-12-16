@@ -55,6 +55,12 @@ KeyboardInputManager.prototype.listen = function () {
                     event.shiftKey;
     var mapped    = map[event.which];
 
+    // A held key only counts once: auto-repeat could wreck a game
+    if (event.repeat) {
+      if (!modifiers && mapped !== undefined) event.preventDefault();
+      return;
+    }
+
     if (!modifiers) {
       if (mapped !== undefined) {
         event.preventDefault();

@@ -466,6 +466,11 @@ hr {
   display: block;
   text-align: center;
   float: right;
+
+  // "Sure?": a second press within 3 seconds starts a new game
+  &.restart-confirm {
+    background: #f65e3b;
+  }
 }
 
 .game-explanation {

@@ -105,7 +105,7 @@ test.describe("win and game over", function () {
     gm.move(DIR.right);
     assert.equal(gm.over, true);
     assert.equal(gm.actuator.meta.over, true);
-    assert.equal(window.localStorage.getItem("gameState"), null);
+    assert.equal(window.localStorage.getItem(h.KEYS.gameState), null);
   });
 
   test.it("a full board with a possible merge is not over", function () {
@@ -131,12 +131,14 @@ test.describe("saving", function () {
     gm.move(DIR.left);
     assert.equal(Number(gm.storageManager.getBestScore()), 4);
     gm.input.emit("restart");
+    gm.input.emit("restart"); // a game in progress needs a second press
     assert.equal(gm.score, 0);
-    assert.equal(Number(gm.actuator.meta.bestScore), 4);
+    assert.equal(gm.actuator.meta.bestScore, 4);
   });
 
   test.it("restart starts a new two-tile game", function () {
     var gm = h.game([[2, 4, 8, 16], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], { state: { score: 0 } });
+    gm.input.emit("restart");
     gm.input.emit("restart");
     assert.equal(h.tileCount(gm), 2);
     assert.equal(gm.score, 0);

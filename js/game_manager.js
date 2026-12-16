@@ -6,24 +6,57 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
 
   this.startTiles     = 2;
 
+  // New Game / R on a game in progress must be pressed twice within this time
+  this.restartConfirmMs = 3000;
+  this.restartArmedAt   = 0;
+
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
-  this.inputManager.on("keepPlaying", this.keepPlaying.bind(this));
+  this.inputManager.on("keepPlaying", this.keepGoing.bind(this));
 
   this.setup();
 }
 
-// Restart the game
+// Restart the game. A game in progress asks for a second press first.
 GameManager.prototype.restart = function () {
+  if (this.needsRestartConfirm()) {
+    var now = Date.now();
+    if (!this.restartArmedAt || now - this.restartArmedAt > this.restartConfirmMs) {
+      this.restartArmedAt = now;
+      if (this.actuator.confirmRestart) {
+        this.actuator.confirmRestart(this.restartConfirmMs);
+      }
+      return;
+    }
+  }
+
+  this.disarmRestart();
   this.storageManager.clearGameState();
   this.actuator.continueGame(); // Clear the game won/lost message
   this.setup();
 };
 
-// Keep playing after winning (allows going over 2048)
-GameManager.prototype.keepPlaying = function () {
+// Is there progress that a restart would throw away?
+GameManager.prototype.needsRestartConfirm = function () {
+  if (this.isGameTerminated()) return false; // the end message is showing
+  var tiles = this.size * this.size - this.grid.availableCells().length;
+  return this.score > 0 || tiles > this.startTiles;
+};
+
+GameManager.prototype.disarmRestart = function () {
+  if (!this.restartArmedAt) return;
+  this.restartArmedAt = 0;
+  if (this.actuator.cancelRestartConfirm) this.actuator.cancelRestartConfirm();
+};
+
+// Keep playing after winning (allows going over 2048). Named keepGoing so it
+// doesn't clash with the keepPlaying flag stored on the same object.
+GameManager.prototype.keepGoing = function () {
   this.keepPlaying = true;
   this.actuator.continueGame(); // Clear the game won/lost message
+
+  // Won and lost on the same move: now that the win was seen, show game over
+  if (this.over) this.actuate();
 };
 
 // Return true if the game is lost, or has won and the user hasn't kept playing
@@ -81,8 +114,11 @@ GameManager.prototype.actuate = function () {
     this.storageManager.setBestScore(this.score);
   }
 
-  // Clear the state when the game is over (game over only, not win)
-  if (this.over) {
+  // Clear the state when the game is over (game over only, not win). A win
+  // on the last possible move is kept until the player has seen it.
+  var showingWin = this.won && !this.keepPlaying;
+
+  if (this.over && !showingWin) {
     this.storageManager.clearGameState();
   } else {
     this.storageManager.setGameState(this.serialize());
@@ -92,6 +128,7 @@ GameManager.prototype.actuate = function () {
     score:      this.score,
     over:       this.over,
     won:        this.won,
+    keepPlaying: this.keepPlaying,
     bestScore:  this.storageManager.getBestScore(),
     terminated: this.isGameTerminated()
   });
@@ -132,6 +169,8 @@ GameManager.prototype.move = function (direction) {
   var self = this;
 
   if (this.isGameTerminated()) return; // Don't do anything if the game's over
+
+  this.disarmRestart(); // playing on cancels a pending New Game
 
   var cell, tile;
 
