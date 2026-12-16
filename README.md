@@ -26,6 +26,16 @@ Many thanks to [rayhaanj](https://github.com/rayhaanj), [Mechazawa](https://gith
 
 That screenshot is fake, by the way. I never reached 2048 :smile:
 
+## Tests
+
+The game rules run in Node with fake input, rendering and storage. No dependencies (Node 18+):
+
+```
+npm test
+```
+
+Tests live in `test/`; `test/helpers.js` builds a game from a board written as rows.
+
 ## Contributing
 Changes and improvements are more than welcome! Feel free to fork and open a pull request. Please make your changes in a specific branch and request to pull into `master`! If you can, please make sure the game fully works before sending the PR, as that will help speed up the process.
 

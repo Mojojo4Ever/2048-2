@@ -25,3 +25,8 @@ Tile.prototype.serialize = function () {
     value: this.value
   };
 };
+
+// Let Node load this file for the tests (no effect in the browser).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Tile;
+}
