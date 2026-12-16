@@ -18,6 +18,7 @@ Open `index.html` in a browser. There's no build step and nothing to install.
 - **Leaner.** The polyfills, the appcache Rakefile, the old iPhone startup images and the EOT/SVG font copies are gone.
 - **Undo** (button, U or Ctrl+Z), up to 50 moves back, kept across reloads.
 - **Board sizes** 3×3 to 6×6, each with its own saved game, undo history and best score. On 3×3 the goal is the 512 tile.
+- **Dark theme** that follows the system setting, or pick Light or Dark yourself.
 - **Tests** for the game rules and the input handling.
 
 ## Development
@@ -37,6 +38,7 @@ Layout of the code:
 - `js/local_storage_manager.js`: saved game and best score
 - `style/main.scss` → `style/main.css`: the original styles. No Sass compiler is set up, so keep the two in step by hand.
 - `style/fluid.css`: plain CSS loaded after `main.css` that sizes the board to the screen
+- `style/theme.css` + `js/theme.js`: the dark theme (`js/theme.js` runs in `<head>`, so there's no white flash)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes are made.
 
