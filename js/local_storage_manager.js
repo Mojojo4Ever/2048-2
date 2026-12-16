@@ -18,13 +18,82 @@ window.fakeStorage = {
   }
 };
 
+// Keys are namespaced: every GitHub Pages project site of one user shares a
+// single origin, so plain "bestScore"/"gameState" could clash with another
+// page's data.
 function LocalStorageManager() {
-  this.bestScoreKey     = "bestScore";
-  this.gameStateKey     = "gameState";
+  this.bestScoreKey     = "2048-2:bestScore";
+  this.gameStateKey     = "2048-2:gameState";
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
+
+  this.migrateLegacyKeys();
 }
+
+LocalStorageManager.legacyKeys = { bestScore: "bestScore", gameState: "gameState" };
+
+// Copy saves from the old un-namespaced keys once, if they look like ours.
+// The old keys are left alone: another page on this origin may own them.
+LocalStorageManager.prototype.migrateLegacyKeys = function () {
+  var legacy = LocalStorageManager.legacyKeys;
+
+  if (this.storage.getItem(this.bestScoreKey) == null) {
+    var best = this.parseScore(this.storage.getItem(legacy.bestScore));
+    if (best > 0) this.storage.setItem(this.bestScoreKey, best);
+  }
+
+  if (this.storage.getItem(this.gameStateKey) == null) {
+    var state = this.parseState(this.storage.getItem(legacy.gameState));
+    if (state) this.storage.setItem(this.gameStateKey, JSON.stringify(state));
+  }
+};
+
+LocalStorageManager.prototype.parseScore = function (value) {
+  var score = Number(value);
+  return value != null && isFinite(score) && score > 0 ? Math.floor(score) : 0;
+};
+
+// A saved game, or null if the text isn't a valid save
+LocalStorageManager.prototype.parseState = function (json) {
+  if (!json) return null;
+
+  var state;
+  try {
+    state = JSON.parse(json);
+  } catch (error) {
+    return null;
+  }
+
+  return LocalStorageManager.isValidState(state) ? state : null;
+};
+
+LocalStorageManager.isValidState = function (state) {
+  if (!state || !state.grid || typeof state.score !== "number") return false;
+
+  var size  = state.grid.size;
+  var cells = state.grid.cells;
+  if (size !== Math.floor(size) || size < 2 || size > 8) return false;
+  if (!Array.isArray(cells) || cells.length !== size) return false;
+
+  for (var x = 0; x < size; x++) {
+    if (!Array.isArray(cells[x]) || cells[x].length !== size) return false;
+
+    for (var y = 0; y < size; y++) {
+      var tile = cells[x][y];
+      if (tile === null) continue;
+
+      var value = tile && tile.value;
+      var isPowerOfTwo = value >= 2 && (value & (value - 1)) === 0;
+      if (!isPowerOfTwo || !tile.position ||
+          tile.position.x !== x || tile.position.y !== y) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+};
 
 LocalStorageManager.prototype.localStorageSupported = function () {
   var testKey = "test";
@@ -41,7 +110,7 @@ LocalStorageManager.prototype.localStorageSupported = function () {
 
 // Best score getters/setters
 LocalStorageManager.prototype.getBestScore = function () {
-  return this.storage.getItem(this.bestScoreKey) || 0;
+  return this.parseScore(this.storage.getItem(this.bestScoreKey));
 };
 
 LocalStorageManager.prototype.setBestScore = function (score) {
@@ -49,9 +118,9 @@ LocalStorageManager.prototype.setBestScore = function (score) {
 };
 
 // Game state getters/setters and clearing
+// A broken save starts a new game instead of crashing the page
 LocalStorageManager.prototype.getGameState = function () {
-  var stateJSON = this.storage.getItem(this.gameStateKey);
-  return stateJSON ? JSON.parse(stateJSON) : null;
+  return this.parseState(this.storage.getItem(this.gameStateKey));
 };
 
 LocalStorageManager.prototype.setGameState = function (gameState) {
