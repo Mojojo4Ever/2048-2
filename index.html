@@ -24,7 +24,7 @@
     </div>
 
     <div class="above-game">
-      <p class="game-intro">Join the numbers and get to the <strong>2048 tile!</strong></p>
+      <p class="game-intro">Join the numbers and get to the <strong class="win-target">2048 tile!</strong></p>
       <button type="button" class="restart-button">New Game</button>
     </div>
 
@@ -71,6 +71,15 @@
 
     <div class="game-toolbar">
       <button type="button" class="undo-button" disabled>Undo</button>
+      <label class="toolbar-select size-picker">
+        <span class="visually-hidden">Board size</span>
+        <select class="size-select">
+          <option value="3">3×3</option>
+          <option value="4" selected>4×4</option>
+          <option value="5">5×5</option>
+          <option value="6">6×6</option>
+        </select>
+      </label>
     </div>
 
     <p id="board-help" class="visually-hidden">Use the arrow keys to move the tiles. Press U to undo, B to hear the board.</p>

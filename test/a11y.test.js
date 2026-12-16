@@ -13,12 +13,12 @@ test.describe("announcements", function () {
   test.it("a new game lists its two tiles", function () {
     var gm = h.game();
     assert.equal(gm.actuator.meta.action, "new");
-    assert.equal(said(gm), "New game. Tiles: 2 at row 1, column 1 and 2 at row 2, column 1. Press B to hear the board.");
+    assert.equal(said(gm), "New game, 4 by 4. Tiles: 2 at row 1, column 1 and 2 at row 2, column 1. Press B to hear the board.");
   });
 
   test.it("a restored game gives the score", function () {
     var gm = h.game([[2, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], { state: { score: 36 } });
-    assert.equal(said(gm), "Game restored. Score 36. Press B to hear the board.");
+    assert.equal(said(gm), "Game restored, 4 by 4. Score 36. Press B to hear the board.");
   });
 
   test.it("a move names the direction and the new tile", function () {

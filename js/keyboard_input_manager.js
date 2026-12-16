@@ -108,6 +108,17 @@ KeyboardInputManager.prototype.listen = function () {
   this.bindButtonPress(".keep-playing-button", this.keepPlaying);
   this.bindButtonPress(".undo-button", this.undo);
 
+  // Board size picker. Focus goes back to the board afterwards, so the
+  // arrow keys move tiles instead of changing the size again.
+  var sizeSelect = document.querySelector(".size-select");
+  if (sizeSelect) {
+    sizeSelect.addEventListener("change", function () {
+      self.emit("resize", Number(sizeSelect.value));
+      var board = document.querySelector(".game-container");
+      if (board && board.focus) board.focus();
+    });
+  }
+
   // Respond to swipes and drags on the board
   var gameContainer = document.getElementsByClassName("game-container")[0];
 

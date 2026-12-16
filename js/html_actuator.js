@@ -6,6 +6,10 @@ function HTMLActuator() {
   this.statusContainer  = document.querySelector(".game-status");
   this.boardContainer   = document.querySelector(".game-container");
   this.undoButton       = document.querySelector(".undo-button");
+  this.gridContainer    = document.querySelector(".grid-container");
+  this.sizeSelect       = document.querySelector(".size-select");
+  this.winTargetText    = document.querySelector(".win-target");
+  this.renderedSize     = null;
 
   this.score = 0;
 }
@@ -47,11 +51,13 @@ HTMLActuator.describeMove = function (grid, metadata) {
     }
   });
 
+  var board = metadata.size ? ", " + metadata.size + " by " + metadata.size : "";
+
   if (metadata.action === "new") {
-    parts.push("New game. Tiles: " + added.join(" and ") + ".");
+    parts.push("New game" + board + ". Tiles: " + added.join(" and ") + ".");
     parts.push("Press B to hear the board.");
   } else if (metadata.action === "restored") {
-    parts.push("Game restored. Score " + metadata.score + ".");
+    parts.push("Game restored" + board + ". Score " + metadata.score + ".");
     parts.push("Press B to hear the board.");
   } else if (metadata.action === "undo") {
     parts.push("Undone. Score " + metadata.score + ".");
@@ -100,6 +106,8 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
   // After an undo the tiles just appear where they were, without the pop
   this.instant = metadata.action === "undo";
   if (this.undoButton) this.undoButton.disabled = !metadata.canUndo;
+
+  if (grid.size !== this.renderedSize) this.buildGrid(grid.size, metadata);
 
   window.requestAnimationFrame(function () {
     self.clearContainer(self.tileContainer);
@@ -154,6 +162,35 @@ HTMLActuator.prototype.cancelRestartConfirm = function () {
 // Continues the game (both restart and keep playing)
 HTMLActuator.prototype.continueGame = function () {
   this.clearMessage();
+};
+
+// Draw the empty cells for a size x size board and size everything for it
+HTMLActuator.prototype.buildGrid = function (size, metadata) {
+  this.renderedSize = size;
+  this.score = metadata.score; // no "+score" popup for the switch itself
+
+  if (this.gridContainer) {
+    this.clearContainer(this.gridContainer);
+    for (var y = 0; y < size; y++) {
+      var row = document.createElement("div");
+      row.className = "grid-row";
+      for (var x = 0; x < size; x++) {
+        var cell = document.createElement("div");
+        cell.className = "grid-cell";
+        row.appendChild(cell);
+      }
+      this.gridContainer.appendChild(row);
+    }
+  }
+
+  // fluid.css sizes the tiles from --cells
+  document.documentElement.style.setProperty("--cells", size);
+  document.documentElement.setAttribute("data-size", size);
+
+  if (this.sizeSelect) this.sizeSelect.value = String(size);
+  if (this.winTargetText && metadata.target) {
+    this.winTargetText.textContent = metadata.target + " tile!";
+  }
 };
 
 HTMLActuator.prototype.clearContainer = function (container) {

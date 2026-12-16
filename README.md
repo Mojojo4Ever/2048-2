@@ -16,6 +16,8 @@ Open `index.html` in a browser. There's no build step and nothing to install.
 - **One input path for touch, mouse and pen** (Pointer Events). Mouse dragging works, a second finger cancels a swipe, and the swipe distance scales with the board. A held arrow key moves once.
 - **The board fits the screen.** It's full width on phones, it shrinks on short laptop screens, and big numbers like 131072 fit their tiles. The help text matches the device.
 - **Leaner.** The polyfills, the appcache Rakefile, the old iPhone startup images and the EOT/SVG font copies are gone.
+- **Undo** (button, U or Ctrl+Z), up to 50 moves back, kept across reloads.
+- **Board sizes** 3×3 to 6×6, each with its own saved game, undo history and best score. On 3×3 the goal is the 512 tile.
 - **Tests** for the game rules and the input handling.
 
 ## Development

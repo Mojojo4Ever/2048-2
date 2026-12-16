@@ -29,8 +29,10 @@
 @supports (--a: 0) and (width: max(1px, 2px)) {
   :root {
     --board: 500px;
-    --gap: calc(var(--board) * 0.03);
-    --tile: calc((var(--board) - var(--gap) * 5) / 4);
+    --cells: 4;
+    /* 3% of the board on 4x4; thinner gaps on bigger boards */
+    --gap: calc(var(--board) * 0.12 / var(--cells));
+    --tile: calc((var(--board) - var(--gap) * (var(--cells) + 1)) / var(--cells));
     --step: calc(var(--tile) + var(--gap));
   }
 
@@ -73,23 +75,43 @@
     line-height: var(--tile);
   }
 
-  /* Tile positions: one step = one tile plus one gap */
+  /* Tile positions, up to 6x6: one step = one tile plus one gap */
   .tile.tile-position-1-1 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 0)); }
   .tile.tile-position-1-2 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 1)); }
   .tile.tile-position-1-3 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 2)); }
   .tile.tile-position-1-4 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 3)); }
+  .tile.tile-position-1-5 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 4)); }
+  .tile.tile-position-1-6 { -webkit-transform: translate(calc(var(--step) * 0), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 0), calc(var(--step) * 5)); }
   .tile.tile-position-2-1 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 0)); }
   .tile.tile-position-2-2 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 1)); }
   .tile.tile-position-2-3 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 2)); }
   .tile.tile-position-2-4 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 3)); }
+  .tile.tile-position-2-5 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 4)); }
+  .tile.tile-position-2-6 { -webkit-transform: translate(calc(var(--step) * 1), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 1), calc(var(--step) * 5)); }
   .tile.tile-position-3-1 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 0)); }
   .tile.tile-position-3-2 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 1)); }
   .tile.tile-position-3-3 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 2)); }
   .tile.tile-position-3-4 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 3)); }
+  .tile.tile-position-3-5 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 4)); }
+  .tile.tile-position-3-6 { -webkit-transform: translate(calc(var(--step) * 2), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 2), calc(var(--step) * 5)); }
   .tile.tile-position-4-1 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 0)); }
   .tile.tile-position-4-2 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 1)); }
   .tile.tile-position-4-3 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 2)); }
   .tile.tile-position-4-4 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 3)); }
+  .tile.tile-position-4-5 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 4)); }
+  .tile.tile-position-4-6 { -webkit-transform: translate(calc(var(--step) * 3), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 3), calc(var(--step) * 5)); }
+  .tile.tile-position-5-1 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 0)); }
+  .tile.tile-position-5-2 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 1)); }
+  .tile.tile-position-5-3 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 2)); }
+  .tile.tile-position-5-4 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 3)); }
+  .tile.tile-position-5-5 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 4)); }
+  .tile.tile-position-5-6 { -webkit-transform: translate(calc(var(--step) * 4), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 4), calc(var(--step) * 5)); }
+  .tile.tile-position-6-1 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 0)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 0)); }
+  .tile.tile-position-6-2 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 1)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 1)); }
+  .tile.tile-position-6-3 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 2)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 2)); }
+  .tile.tile-position-6-4 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 3)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 3)); }
+  .tile.tile-position-6-5 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 4)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 4)); }
+  .tile.tile-position-6-6 { -webkit-transform: translate(calc(var(--step) * 5), calc(var(--step) * 5)); transform: translate(calc(var(--step) * 5), calc(var(--step) * 5)); }
 
   /* Numbers shrink with the tile and with their number of digits */
   .tile .tile-inner { font-size: calc(var(--tile) * 0.5) !important; }
@@ -206,6 +228,31 @@ html { touch-action: manipulation; }
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Board size picker; it needs the fluid sizing, so older browsers that
+   skip the @supports block don't get it */
+.size-picker { display: none; }
+
+@supports (--a: 0) and (width: max(1px, 2px)) {
+  .size-picker { display: inline-block; margin-left: auto; }
+}
+
+.toolbar-select select {
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: #bbada0;
+  color: #f9f6f2;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.toolbar-select select:focus-visible {
+  outline: 3px solid #f65e3b;
+  outline-offset: 3px;
 }
 
 .game-toolbar button:disabled {
