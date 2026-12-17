@@ -33,6 +33,8 @@
     document.documentElement.setAttribute("data-theme", theme);
     var bar = document.querySelector('meta[name="theme-color"]');
     if (bar) bar.setAttribute("content", barColours[theme]);
+    // The Android app colours its status and navigation bars to match
+    if (window.Android2048 && window.Android2048.setTheme) window.Android2048.setTheme(theme);
   }
 
   function apply() {

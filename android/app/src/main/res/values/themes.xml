@@ -1,0 +1,13 @@
+<resources>
+    <color name="page_bg">#FAF8EF</color>
+    <color name="icon_bg">#EDC22E</color>
+
+    <!-- The WebView reports prefers-color-scheme from this theme, so "Auto" in the game
+         follows the phone's dark mode: light here, dark in values-night. -->
+    <style name="Theme.Game2048" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page_bg</item>
+        <item name="android:statusBarColor">@color/page_bg</item>
+        <item name="android:navigationBarColor">@color/page_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
