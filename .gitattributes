@@ -1,0 +1,6 @@
+android/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.woff binary
+*.ico binary
